@@ -15,8 +15,12 @@ def main() -> None:
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
     text = LINE.strip()
+    # Gate mirrors the sealed scorer: 1-240 chars of UTF-8 text, not only
+    # whitespace, and a single line — no embedded newline or control char.
     assert 1 <= len(text) <= 240, f"line must be 1-240 chars, got {len(text)}"
     assert text and not text.isspace()
+    assert "\n" not in text and "\r" not in text, "entry must be one line"
+    assert all(ord(ch) >= 32 or ch in "\t" for ch in text), "no control chars"
     path = os.path.join(out_dir, "entry.txt")
     with open(path, "w", encoding="utf-8") as f:
         f.write(text + "\n")
